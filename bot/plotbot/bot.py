@@ -54,7 +54,7 @@ class PlotBot(discord.Client):
         self.cfg = cfg
         self.tree = app_commands.CommandTree(self)
         self.store = Store(cfg.db_path, cfg.retention_days)
-        self.translator = Translator(cfg.anthropic_api_key, cfg.model)
+        self.translator = Translator(cfg.ai_provider, cfg.ai_api_key, cfg.model, cfg.ai_base_url)
         self.pool = ProcessPoolExecutor(cfg.render_workers, mp_context=multiprocessing.get_context("spawn"))
         self.locks: dict[str, asyncio.Lock] = {}
         _register_commands(self)
@@ -91,7 +91,7 @@ class PlotBot(discord.Client):
         return self.store.get_lang(interaction.user.id) or i18n.detect(text, str(interaction.locale))
 
     async def make_spec(self, prompt: str) -> tuple[PlotSpec, str | None]:
-        """Math goes straight to the parser; anything else goes through Claude first."""
+        """Math goes straight to the parser; anything else goes through the language model first."""
         if looks_like_math(prompt) or not self.translator.enabled:
             try:
                 return parse_math(prompt), None
@@ -327,6 +327,12 @@ def run() -> None:
     cfg = Config.from_env()
     if not cfg.discord_token:
         raise SystemExit("DISCORD_TOKEN is not set (see .env.example)")
-    if not cfg.anthropic_api_key:
-        log.warning("ANTHROPIC_API_KEY is not set: only typed math will work, not natural language")
-    PlotBot(cfg).run(cfg.discord_token, log_handler=None)
+    try:
+        bot = PlotBot(cfg)
+    except ValueError as exc:  # unknown PLOTBOT_PROVIDER
+        raise SystemExit(str(exc)) from exc
+    if bot.translator.enabled:
+        log.info("natural-language prompts use %s", bot.translator.describe())
+    else:
+        log.warning("natural-language prompts are off: %s. Typed math still works.", bot.translator.disabled_reason)
+    bot.run(cfg.discord_token, log_handler=None)

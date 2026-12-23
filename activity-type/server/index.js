@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { InteractionResponseType, InteractionType, verifyKeyMiddleware } from "discord-interactions";
 import { Store } from "./db.js";
-import { Translator } from "./nl.js";
+import { translatorFromEnv } from "./nl.js";
 
 const env = process.env;
 const PORT = Number(env.PORT || 3001);
@@ -17,7 +17,7 @@ const PENDING_TTL_MS = 10 * 60_000;
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 
 const store = new Store(env.PLOTBOT_DB || "plotbot-activity.sqlite3", Number(env.PLOTBOT_RETENTION_DAYS || 30));
-const translator = new Translator(env.ANTHROPIC_API_KEY, env.PLOTBOT_MODEL || "claude-opus-5-5");
+const translator = translatorFromEnv(env);
 // Prompts typed into /plot wait here until that user's Activity opens and collects them.
 const pending = new Map();
 
@@ -121,7 +121,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   store.purgeExpired();
   app.listen(PORT, () => {
     console.log(`PlotBot Activity server on http://localhost:${PORT}`);
-    if (!translator.enabled) console.log("ANTHROPIC_API_KEY not set: only typed math works.");
+    if (translator.enabled) console.log(`Natural-language prompts use ${translator.describe()}.`);
+    else console.log(`Natural-language prompts are off: ${translator.disabledReason}. Typed math still works.`);
     if (!env.DISCORD_PUBLIC_KEY) console.log("DISCORD_PUBLIC_KEY not set: the /plot slash command endpoint is off.");
   });
 }

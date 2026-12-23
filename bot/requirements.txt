@@ -5,4 +5,5 @@ matplotlib>=3.10
 scikit-image>=0.25
 pillow>=11
 anthropic>=1.15
+aiohttp>=3.9
 pydantic>=2.7

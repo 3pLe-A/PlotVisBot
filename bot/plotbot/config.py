@@ -21,8 +21,10 @@ def _load_dotenv(path: Path) -> None:
 @dataclass(frozen=True)
 class Config:
     discord_token: str
-    anthropic_api_key: str | None
-    model: str
+    ai_provider: str
+    ai_api_key: str | None
+    model: str | None
+    ai_base_url: str | None
     db_path: str
     retention_days: int
     owner_only: bool
@@ -36,10 +38,15 @@ class Config:
         _load_dotenv(Path.cwd() / ".env")
         token = os.environ.get("DISCORD_TOKEN", "")
         guild = os.environ.get("DEV_GUILD_ID", "").strip()
+        provider = (os.environ.get("PLOTBOT_PROVIDER") or "anthropic").strip().lower()
         return cls(
             discord_token=token,
-            anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY") or None,
-            model=os.environ.get("PLOTBOT_MODEL", "claude-opus-5-5"),
+            ai_provider=provider,
+            # ANTHROPIC_API_KEY still works for Claude, so existing .env files need no change.
+            ai_api_key=os.environ.get("PLOTBOT_API_KEY")
+            or (os.environ.get("ANTHROPIC_API_KEY") if provider == "anthropic" else None) or None,
+            model=os.environ.get("PLOTBOT_MODEL") or None,
+            ai_base_url=os.environ.get("PLOTBOT_BASE_URL") or None,
             db_path=os.environ.get("PLOTBOT_DB", "plotbot.sqlite3"),
             retention_days=int(os.environ.get("PLOTBOT_RETENTION_DAYS", "30")),
             owner_only=os.environ.get("PLOTBOT_OWNER_ONLY", "0") == "1",

@@ -1,6 +1,6 @@
 # PlotBot
 
-Two Discord bots that turn a prompt into an interactive plot. Typed math (LaTeX, plain or Mathematica-style) is plotted directly. A natural-language prompt in English or Russian is first rewritten as math by Claude, then plotted. Both bots take the same input, understand the same 12 plot types and keep only text in their database. They differ in how you change a plot's parameters:
+Two Discord bots that turn a prompt into an interactive plot. Typed math (LaTeX, plain or Mathematica-style) is plotted directly. A natural-language prompt in English or Russian is first rewritten as math by a language model (Claude by default; OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, Groq, xAI, a local Ollama or any OpenAI-compatible server also work), then plotted. Both bots take the same input, understand the same 12 plot types and keep only text in their database. They differ in how you change a plot's parameters:
 
 | | [`bot`](bot) | [`activity-type`](activity-type) |
 |---|---|---|
@@ -16,7 +16,7 @@ Two Discord bots that turn a prompt into an interactive plot. Typed math (LaTeX,
 bot/            Python bot: /plot, /tex, /language, /help; buttons and form; Matplotlib renderer
 activity-type/  Activity: Vite + Plotly client, Express server, optional /plot launcher command
 shared/
-  nl/                 prompt and examples Claude uses to rewrite natural language as math (both bots)
+  nl/                 prompt, examples and AI provider presets used to rewrite natural language as math (both bots)
   parser-cases.json   inputs both parsers must classify identically, plus inputs both must refuse
 ```
 

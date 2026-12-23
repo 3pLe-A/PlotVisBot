@@ -54,7 +54,7 @@ Python 3.11 or later is required.
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env                                    # then fill in DISCORD_TOKEN (and ANTHROPIC_API_KEY)
+cp .env.example .env                                    # then fill in DISCORD_TOKEN (and an AI key, see step 3)
 python -m plotbot
 ```
 
@@ -70,7 +70,34 @@ Slash commands sync globally on start-up, and Discord can take up to an hour to 
 
 ### 3. Natural-language prompts (optional)
 
-Set `ANTHROPIC_API_KEY` to enable prompts such as *"a damped oscillator with frequency 3"* or *"сфера радиуса 5"*. Claude writes the formula in the bot's math dialect, and that text goes through the same whitelist parser as typed math, so model output is never executed. Without a key, typed math still works. The model is set by `PLOTBOT_MODEL`.
+Natural-language prompts such as *"a damped oscillator with frequency 3"* or *"сфера радиуса 5"* need a language model. The model only writes the formula in the bot's math dialect, and that text goes through the same whitelist parser as typed math, so model output is never executed. Without a model, typed math still works.
+
+Choose the AI service with `PLOTBOT_PROVIDER` and give its key in `PLOTBOT_API_KEY`:
+
+| `PLOTBOT_PROVIDER` | Service | `PLOTBOT_MODEL` |
+|---|---|---|
+| `anthropic` (default) | Claude, Anthropic API | optional, default `claude-opus-5-5` |
+| `openai` | OpenAI | required |
+| `gemini` | Google Gemini (OpenAI-compatible endpoint) | required |
+| `mistral` | Mistral | required |
+| `deepseek` | DeepSeek | required |
+| `openrouter` | OpenRouter (many vendors under one key) | required, e.g. `vendor/model` |
+| `groq` | Groq | required |
+| `xai` | xAI | required |
+| `ollama` | a local [Ollama](https://ollama.com) server, no key needed | required, a model you pulled |
+| `custom` | any other OpenAI-compatible server (LM Studio, vLLM, LiteLLM, Azure, ...) | required, plus `PLOTBOT_BASE_URL` |
+
+Example for Gemini:
+
+```
+PLOTBOT_PROVIDER=gemini
+PLOTBOT_API_KEY=<your Google AI Studio key>
+PLOTBOT_MODEL=<a Gemini model name>
+```
+
+`PLOTBOT_BASE_URL` overrides the preset address, for example an Ollama server on another machine (`http://192.168.1.20:11434/v1`). For Claude, `ANTHROPIC_API_KEY` is still accepted, so existing `.env` files keep working. The startup log says which provider and model are in use, or why natural-language prompts are off.
+
+Every provider except `anthropic` is called through the OpenAI-compatible `/chat/completions` API with JSON mode; if a server rejects JSON mode, the bot retries once without it and reads the JSON from the reply text. Small or local models get formulas wrong more often than large ones. A wrong formula is reported as a parse error, never run.
 
 ## Storage
 
