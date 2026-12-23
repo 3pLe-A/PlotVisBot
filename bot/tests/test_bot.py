@@ -6,7 +6,7 @@ from plotbot.mathparse import parse_math
 
 
 def _cfg(tmp_path):
-    return Config(discord_token="x", anthropic_api_key=None, model="claude-opus-5-5",
+    return Config(discord_token="x", ai_provider="anthropic", ai_api_key=None, model=None, ai_base_url=None,
                   db_path=str(tmp_path / "t.sqlite3"), retention_days=30, owner_only=False,
                   dev_guild_id=None, render_workers=1, render_timeout=60, usetex=False)
 

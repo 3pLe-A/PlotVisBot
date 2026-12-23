@@ -1,0 +1,13 @@
+{
+  "_comment": "Presets for PLOTBOT_PROVIDER. Everything except anthropic speaks the OpenAI-compatible chat completions API. PLOTBOT_BASE_URL overrides the address; any other OpenAI-compatible server works with PLOTBOT_PROVIDER=custom.",
+  "anthropic":  { "base_url": null,                                                       "key_required": true,  "default_model": "claude-opus-5-5" },
+  "openai":     { "base_url": "https://api.openai.com/v1",                                "key_required": true },
+  "gemini":     { "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",  "key_required": true },
+  "mistral":    { "base_url": "https://api.mistral.ai/v1",                                "key_required": true },
+  "deepseek":   { "base_url": "https://api.deepseek.com/v1",                              "key_required": true },
+  "openrouter": { "base_url": "https://openrouter.ai/api/v1",                             "key_required": true },
+  "groq":       { "base_url": "https://api.groq.com/openai/v1",                           "key_required": true },
+  "xai":        { "base_url": "https://api.x.ai/v1",                                      "key_required": true },
+  "ollama":     { "base_url": "http://localhost:11434/v1",                                "key_required": false },
+  "custom":     { "base_url": null,                                                       "key_required": false }
+}

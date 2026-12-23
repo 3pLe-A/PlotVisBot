@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 
 process.env.PLOTBOT_DB = ":memory:";
 delete process.env.ANTHROPIC_API_KEY;
+delete process.env.PLOTBOT_API_KEY;
+delete process.env.PLOTBOT_PROVIDER;
 const { app } = await import("../server/index.js");
 const server = app.listen(0);
 const base = `http://127.0.0.1:${server.address().port}`;

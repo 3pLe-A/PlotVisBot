@@ -8,7 +8,7 @@ The same app also runs **standalone on localhost**, so you can test everything e
 
 ## What it draws
 
-Prompts are written the same way as in the bot version: LaTeX, plain math or Mathematica-style, plus natural language (English or Russian) when an Anthropic API key is set.
+Prompts are written the same way as in the bot version: LaTeX, plain math or Mathematica-style, plus natural language (English or Russian) when a language model is configured (Claude, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, Groq, xAI, a local Ollama or any OpenAI-compatible server).
 
 | Input | Plot |
 |---|---|
@@ -38,7 +38,7 @@ Node 22.13 or later is required.
 
 ```bash
 npm install
-cp .env.example .env        # optional for localhost: add ANTHROPIC_API_KEY for natural-language prompts
+cp .env.example .env        # optional for localhost: set PLOTBOT_PROVIDER and PLOTBOT_API_KEY for natural-language prompts
 npm run dev                 # API server on :3001 + Vite dev server on :5173
 ```
 
@@ -91,12 +91,12 @@ That is about 1 KB each. Rows are deleted after `PLOTBOT_RETENTION_DAYS` days (3
 
 - Each participant's sliders are their own. Several people in the same Activity don't yet see each other's changes; that would need a WebSocket sync layer.
 - Implicit 3D surfaces are sampled on a 34³ grid to keep sliders smooth, so very thin features can look coarse. Narrowing the ranges increases the detail.
-- Natural-language prompts call the Claude API (`PLOTBOT_MODEL`, default `claude-opus-5-5`). Claude only writes math text, which the browser then parses with the same whitelist parser as typed input.
+- Natural-language prompts call the provider set by `PLOTBOT_PROVIDER` (default `anthropic`, model `claude-opus-5-5`). The settings are the same as in the bot version; see [Natural-language prompts](../bot/README.md#3-natural-language-prompts-optional) there for the provider list. The model only writes math text, which the browser then parses with the same whitelist parser as typed input. Small or local models get formulas wrong more often.
 
 ## Security notes
 
 - Expressions are parsed and evaluated by math.js. Only whitelisted names are accepted, and the math.js functions an expression could use to reach the parser (`import`, `evaluate`, `parse` and others) are disabled.
-- The Discord client secret and the Anthropic key stay on the server. Only `VITE_DISCORD_CLIENT_ID`, which is public, is bundled into the page.
+- The Discord client secret and the AI provider key stay on the server. Only `VITE_DISCORD_CLIENT_ID`, which is public, is bundled into the page.
 - `/interactions` verifies Discord's request signature with `DISCORD_PUBLIC_KEY`.
 
 ## Layout

@@ -1,0 +1,3 @@
+
+Output format: reply with one JSON object and nothing else, no code fences, exactly these keys:
+{"ok": true or false, "math": "the formula in the dialect above, or an empty string", "explanation": "one short sentence"}
